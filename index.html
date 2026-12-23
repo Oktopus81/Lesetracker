@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Lese-Tracker">
+    <meta name="theme-color" content="#F7F3EA">
+    <!-- Minimalistisches Buch-Symbol (Favicon & Apple Touch Icon) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F7F3EA'/%3E%3Cg transform='translate(38, 46)' fill='none' stroke='%231F4D3F' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 16 C38 6, 18 6, 4 14 L4 76 C18 68, 38 68, 52 78 Z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Cpath d='M52 16 C66 6, 86 6, 100 14 L100 76 C86 68, 66 68, 52 78 Z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Cline x1='52' y1='16' x2='52' y2='78'/%3E%3C/g%3E%3C/svg%3E">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23F7F3EA'/%3E%3Cg transform='translate(38, 46)' fill='none' stroke='%231F4D3F' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 16 C38 6, 18 6, 4 14 L4 76 C18 68, 38 68, 52 78 Z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Cpath d='M52 16 C66 6, 86 6, 100 14 L100 76 C86 68, 66 68, 52 78 Z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Cline x1='52' y1='16' x2='52' y2='78'/%3E%3C/g%3E%3C/svg%3E">
+    <script>
+        // Wandelt das SVG-Symbol automatisch in ein hochauflösendes PNG (180x180) für iOS um
+        (function generateAppleTouchIcon() {
+            try {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+                    <rect width="180" height="180" fill="#F7F3EA"/>
+                    <g transform="translate(38, 46)" fill="none" stroke="#1F4D3F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M52 16 C38 6, 18 6, 4 14 L4 76 C18 68, 38 68, 52 78 Z" fill="#FFFFFF" fill-opacity="0.75"/>
+                        <path d="M52 16 C66 6, 86 6, 100 14 L100 76 C86 68, 66 68, 52 78 Z" fill="#FFFFFF" fill-opacity="0.75"/>
+                        <line x1="52" y1="16" x2="52" y2="78"/>
+                    </g>
+                </svg>`;
+                const img = new Image();
+                const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 180;
+                    canvas.height = 180;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 180, 180);
+                    const pngUrl = canvas.toDataURL('image/png');
+                    const link = document.getElementById('apple-touch-icon');
+                    if (link) link.href = pngUrl;
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            } catch (e) {
+                console.warn('Apple Touch Icon konnte nicht als PNG gerendert werden:', e);
+            }
+        })();
+    </script>
+    <title>Lese-Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FCFBF7',
+                            100: '#F7F3EA',
+                            200: '#EDE6D6',
+                            300: '#DFD5BF',
+                        },
+                        forest: {
+                            50: '#EEF4F1',
+                            100: '#D8E7E0',
+                            200: '#B5D1C5',
+                            600: '#2A6351',
+                            700: '#1F4D3F',
+                            800: '#173B30',
+                            900: '#102A22',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #F7F3EA;
+            color: #1B2A24;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+        .safe-top {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Native date input styling on iOS */
+        input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-forest-100 selection:text-forest-900">
+
+    <!-- App Container -->
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative bg-cream-100">
+
+        <!-- Header -->
+        <header class="sticky top-0 z-20 bg-cream-100/90 backdrop-blur-md border-b border-cream-200 safe-top px-4 pb-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-forest-700 text-cream-50 flex items-center justify-center shadow-sm">
+                    <svg class="w-4.5 h-4.5 w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                </div>
+                <h1 id="header-title" class="text-xl font-bold tracking-tight text-forest-900">Aktuell</h1>
+            </div>
+            <button id="btn-add-book" onclick="openBookModal()" class="flex items-center gap-1.5 bg-forest-700 hover:bg-forest-800 active:scale-95 text-cream-50 text-sm font-semibold px-3.5 py-2 rounded-full transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Buch</span>
+            </button>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 px-4 pt-4 pb-28 overflow-y-auto no-scrollbar">
+
+            <!-- TAB 1: AKTUELL -->
+            <section id="view-aktuell" class="space-y-4">
+                <!-- Date Picker Card (Retroactive Check-off) -->
+                <div id="date-picker-card" class="bg-cream-50 rounded-2xl p-3 shadow-sm border border-cream-200 transition-colors">
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="shiftSelectedDate(-1)" class="w-10 h-10 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 flex items-center justify-center text-forest-800 transition shrink-0" aria-label="Vorheriger Tag">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                        </button>
+
+                        <div class="flex-1 flex flex-col items-center justify-center min-w-0">
+                            <div class="relative flex items-center justify-center w-full">
+                                <label for="active-date-input" class="flex items-center gap-1.5 cursor-pointer py-1 px-2.5 rounded-xl hover:bg-cream-100 transition">
+                                    <svg class="w-4 h-4 text-forest-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                    <span id="selected-date-label" class="text-sm font-bold text-forest-900 truncate">Heute</span>
+                                </label>
+                                <input type="date" id="active-date-input" onchange="onDateInputChange(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" aria-label="Datum auswählen">
+                            </div>
+                            <span id="selected-date-sublabel" class="text-[11px] font-medium text-forest-700/70"></span>
+                        </div>
+
+                        <button type="button" id="btn-next-day" onclick="shiftSelectedDate(1)" class="w-10 h-10 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 flex items-center justify-center text-forest-800 transition shrink-0 disabled:opacity-30 disabled:pointer-events-none" aria-label="Nächster Tag">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Banner when viewing a past date -->
+                    <div id="past-date-banner" class="hidden mt-2.5 pt-2.5 border-t border-amber-200/80 flex items-center justify-between gap-2">
+                        <span id="past-date-banner-text" class="text-xs font-semibold text-amber-900">Eintrag für: –</span>
+                        <button type="button" onclick="jumpToToday()" class="text-xs font-semibold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200/70 px-2.5 py-1 rounded-full transition active:scale-95 shrink-0">
+                            Zurück zu Heute
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Books List Container -->
+                <div id="current-books-list" class="space-y-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 2: ÜBERSICHT -->
+            <section id="view-uebersicht" class="hidden space-y-5">
+                <!-- Year & Month Selector -->
+                <div class="bg-cream-50 rounded-2xl p-2.5 shadow-sm border border-cream-200 flex items-center justify-between">
+                    <button type="button" onclick="changeMonth(-1)" class="p-2.5 rounded-xl hover:bg-cream-100 active:bg-cream-200 transition text-forest-800" aria-label="Vorheriger Monat">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <select id="filter-month" onchange="renderOverview()" class="bg-transparent font-bold text-forest-900 text-base focus:outline-none cursor-pointer"></select>
+                        <select id="filter-year" onchange="renderOverview()" class="bg-transparent font-bold text-forest-900 text-base focus:outline-none cursor-pointer"></select>
+                    </div>
+                    <button type="button" onclick="changeMonth(1)" class="p-2.5 rounded-xl hover:bg-cream-100 active:bg-cream-200 transition text-forest-800" aria-label="Nächster Monat">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-cream-50 rounded-2xl p-3.5 shadow-sm border border-cream-200 flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-forest-800/65 leading-tight">Lesetage<br>im Monat</span>
+                        <span id="kpi-month-days" class="text-2xl font-bold text-forest-900 mt-2">0</span>
+                    </div>
+                    <div class="bg-cream-50 rounded-2xl p-3.5 shadow-sm border border-cream-200 flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-forest-800/65 leading-tight">Lesetage<br>im Jahr</span>
+                        <span id="kpi-year-days" class="text-2xl font-bold text-forest-900 mt-2">0</span>
+                    </div>
+                    <div class="bg-cream-50 rounded-2xl p-3.5 shadow-sm border border-cream-200 flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-forest-800/65 leading-tight">Fertig<br>im Jahr</span>
+                        <span id="kpi-year-finished" class="text-2xl font-bold text-forest-700 mt-2">0</span>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="bg-cream-50 rounded-2xl p-4 shadow-sm border border-cream-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-forest-900">Lesekalender</h2>
+                        <span class="text-[11px] font-medium text-forest-800/60">Tag antippen zum Bearbeiten</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-forest-800/50 mb-2">
+                        <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+                        <!-- Days rendered via JS -->
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-cream-200 flex items-center justify-between text-[11px] text-forest-800/60">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-md bg-forest-700 inline-block"></span>
+                            <span>Gelesen</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-md bg-cream-100 border border-cream-300 inline-block"></span>
+                            <span>Kein Eintrag</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finished Books List -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-base font-bold text-forest-900">Fertige Bücher</h2>
+                        <span id="finished-count" class="text-xs font-semibold text-forest-700 bg-forest-50 border border-forest-100 px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="finished-list" class="space-y-3">
+                        <!-- Finished items rendered here -->
+                    </div>
+                </div>
+
+                <!-- Active Books Summary List -->
+                <div class="space-y-3 pt-1">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-base font-bold text-forest-900">Aktuell am Lesen</h2>
+                        <span id="active-overview-count" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/60 px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="active-overview-list" class="space-y-3">
+                        <!-- Active summary items rendered here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DATEN (Backup) -->
+            <section id="view-daten" class="hidden space-y-4">
+                <div class="bg-cream-50 rounded-2xl p-5 shadow-sm border border-cream-200 space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold text-forest-900">Lokale Datensicherung</h2>
+                        <p class="text-sm text-forest-900/70 mt-1 leading-relaxed">
+                            Alle deine Bücher und Lesetage werden ausschließlich lokal auf deinem iPhone im Browser gespeichert. Exportiere regelmäßig eine Sicherung als JSON-Datei.
+                        </p>
+                    </div>
+
+                    <div class="pt-1 space-y-3">
+                        <button type="button" onclick="exportData()" class="w-full flex items-center justify-center gap-2 bg-forest-700 hover:bg-forest-800 active:scale-[0.98] text-cream-50 font-semibold py-3.5 px-4 rounded-xl transition shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            <span>Daten exportieren (JSON)</span>
+                        </button>
+
+                        <label class="w-full flex items-center justify-center gap-2 bg-cream-100 hover:bg-cream-200 active:scale-[0.98] text-forest-900 font-semibold py-3.5 px-4 rounded-xl border border-cream-300 transition cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            <span>Daten importieren (JSON)</span>
+                            <input type="file" id="import-file-input" accept=".json,application/json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-cream-50 rounded-2xl p-5 shadow-sm border border-cream-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-forest-900">Gespeicherte Bücher</p>
+                        <p class="text-xs text-forest-800/60 mt-0.5">Insgesamt in diesem Browser</p>
+                    </div>
+                    <span id="data-total-books" class="text-2xl font-bold text-forest-700">0</span>
+                </div>
+
+                <div class="bg-cream-50 rounded-2xl p-5 shadow-sm border border-red-100 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-red-900">Daten zurücksetzen</h3>
+                        <p class="text-xs text-forest-900/65 mt-0.5">Löscht alle Bücher und markierten Lesetage dauerhaft aus diesem Browser.</p>
+                    </div>
+                    <button type="button" onclick="confirmResetAllData()" class="w-full py-3 px-4 rounded-xl text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/70 transition active:scale-[0.98]">
+                        Alle Daten löschen
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation (iOS Tab Bar Style) -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cream-50/95 backdrop-blur-md border-t border-cream-200 safe-bottom">
+            <div class="max-w-md mx-auto grid grid-cols-3 pt-2 pb-1">
+                <button type="button" onclick="switchTab('aktuell')" id="nav-aktuell" class="flex flex-col items-center justify-center gap-1 py-1 text-forest-700 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                    <span class="text-[11px] font-semibold">Aktuell</span>
+                </button>
+                <button type="button" onclick="switchTab('uebersicht')" id="nav-uebersicht" class="flex flex-col items-center justify-center gap-1 py-1 text-forest-900/40 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                    <span class="text-[11px] font-semibold">Übersicht</span>
+                </button>
+                <button type="button" onclick="switchTab('daten')" id="nav-daten" class="flex flex-col items-center justify-center gap-1 py-1 text-forest-900/40 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+                    <span class="text-[11px] font-semibold">Daten</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- Modal: Calendar Day Drawer (View & Toggle Books for Selected Date) -->
+    <div id="day-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-forest-900/40 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'day-modal')">
+        <div class="bg-cream-50 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto border border-cream-200">
+            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                <div>
+                    <h2 id="day-modal-title" class="text-lg font-bold text-forest-900">Datum</h2>
+                    <p class="text-xs text-forest-800/60 mt-0.5">Tippe auf ein Buch, um den Haken zu setzen oder zu entfernen.</p>
+                </div>
+                <button type="button" onclick="closeDayModal()" class="p-2 rounded-full bg-cream-100 text-forest-800 hover:bg-cream-200 transition" aria-label="Schließen">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="day-modal-books" class="space-y-2.5">
+                <!-- Toggleable book list rendered via JS -->
+            </div>
+
+            <div class="pt-2 flex gap-2.5">
+                <button type="button" onclick="openSelectedDayInAktuell()" class="flex-1 bg-cream-100 hover:bg-cream-200 text-forest-900 font-semibold py-3 rounded-xl text-sm border border-cream-300 transition">
+                    In „Aktuell“ öffnen
+                </button>
+                <button type="button" onclick="closeDayModal()" class="flex-1 bg-forest-700 hover:bg-forest-800 text-cream-50 font-semibold py-3 rounded-xl text-sm transition">
+                    Fertig
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Book -->
+    <div id="book-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-forest-900/40 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'book-modal')">
+        <div class="bg-cream-50 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto border border-cream-200">
+            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                <h2 id="modal-title" class="text-lg font-bold text-forest-900">Neues Buch hinzufügen</h2>
+                <button type="button" onclick="closeBookModal()" class="p-2 rounded-full bg-cream-100 text-forest-800 hover:bg-cream-200 transition" aria-label="Schließen">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="book-form" onsubmit="saveBook(event)" class="space-y-4">
+                <input type="hidden" id="book-id">
+
+                <div>
+                    <label for="book-title" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Titel *</label>
+                    <input type="text" id="book-title" required placeholder="z. B. Die Verwandlung" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                </div>
+
+                <div>
+                    <label for="book-author" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Autor *</label>
+                    <input type="text" id="book-author" required placeholder="z. B. Franz Kafka" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="book-language" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Sprache</label>
+                        <select id="book-language" onchange="toggleOtherLanguage()" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                            <option value="Deutsch">Deutsch</option>
+                            <option value="Englisch">Englisch</option>
+                            <option value="Chinesisch">Chinesisch</option>
+                            <option value="Andere">Andere</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="book-format" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Format</label>
+                        <select id="book-format" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                            <option value="Gedrucktes Buch">Gedrucktes Buch</option>
+                            <option value="E-Book">E-Book</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="other-language-container" class="hidden">
+                    <label for="book-language-other" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Welche Sprache?</label>
+                    <input type="text" id="book-language-other" placeholder="z. B. Französisch" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                </div>
+
+                <div>
+                    <label for="book-start-date" class="block text-xs font-semibold text-forest-800/70 uppercase tracking-wider mb-1.5">Startdatum (Optional)</label>
+                    <input type="date" id="book-start-date" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-3 text-base text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-700 transition">
+                    <p class="text-[11px] text-forest-800/55 mt-1">Wird automatisch auf den ersten abgehakten Lesetag gesetzt.</p>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeBookModal()" class="flex-1 bg-cream-100 hover:bg-cream-200 text-forest-900 font-semibold py-3.5 rounded-xl border border-cream-300 transition">Abbrechen</button>
+                    <button type="submit" class="flex-1 bg-forest-700 hover:bg-forest-800 text-cream-50 font-semibold py-3.5 rounded-xl transition shadow-sm">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Custom Confirm Dialog (replaces alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-forest-900/40 backdrop-blur-[2px] p-4" onclick="handleBackdropClick(event, 'confirm-modal')">
+        <div class="bg-cream-50 w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center border border-cream-200">
+            <h3 id="confirm-title" class="text-base font-bold text-forest-900">Bestätigen</h3>
+            <p id="confirm-message" class="text-sm text-forest-900/70"></p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 bg-cream-100 hover:bg-cream-200 text-forest-900 font-semibold py-2.5 rounded-xl text-sm border border-cream-300 transition">Abbrechen</button>
+                <button type="button" id="confirm-ok-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-forest-900 text-cream-50 text-sm font-medium px-4 py-2.5 rounded-full shadow-lg transition-all duration-300 opacity-0 pointer-events-none whitespace-nowrap"></div>
+
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'lesetracker_books_v1';
+
+        // German Month & Weekday Names
+        const MONTHS_DE = [
+            'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+            'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+        ];
+        const WEEKDAYS_DE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+
+        // App State
+        let books = [];
+        let activeTab = 'aktuell';
+        let selectedDate = getTodayISO();
+        let dayModalDate = null;
+
+        // Utility: Get today's date as YYYY-MM-DD in local timezone
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Utility: Shift an ISO date (YYYY-MM-DD) by delta days
+        function shiftISO(isoDate, deltaDays) {
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + deltaDays);
+            const ny = dt.getFullYear();
+            const nm = String(dt.getMonth() + 1).padStart(2, '0');
+            const nd = String(dt.getDate()).padStart(2, '0');
+            return `${ny}-${nm}-${nd}`;
+        }
+
+        // Utility: Format YYYY-MM-DD to DD.MM.YYYY
+        function formatDateDE(isoDate) {
+            if (!isoDate) return '–';
+            const [y, m, d] = isoDate.split('-');
+            if (!y || !m || !d) return isoDate;
+            return `${d}.${m}.${y}`;
+        }
+
+        // Utility: Friendly German label for a date
+        function getFriendlyDateLabel(isoDate) {
+            const today = getTodayISO();
+            if (isoDate === today) return 'Heute';
+            if (isoDate === shiftISO(today, -1)) return 'Gestern';
+            if (isoDate === shiftISO(today, -2)) return 'Vorgestern';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `${WEEKDAYS_DE[dt.getDay()]} ${formatDateDE(isoDate)}`;
+        }
+
+        // Utility: Calculate calendar days between two ISO dates (inclusive)
+        function calcCalendarDays(startISO, endISO) {
+            if (!startISO || !endISO) return null;
+            const start = new Date(startISO + 'T00:00:00');
+            const end = new Date(endISO + 'T00:00:00');
+            const diffTime = end - start;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            return diffDays > 0 ? diffDays : 1;
+        }
+
+        // Utility: Automatically update startDate based on earliest readDate
+        function syncStartDateWithReadDates(book) {
+            if (!Array.isArray(book.readDates) || book.readDates.length === 0) return;
+            const sorted = [...book.readDates].sort();
+            const earliest = sorted[0];
+            if (!book.startDate || earliest < book.startDate) {
+                book.startDate = earliest;
+            }
+        }
+
+        // Toast helper
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2200);
+        }
+
+        // Close modal when clicking backdrop
+        function handleBackdropClick(event, modalId) {
+            if (event.target && event.target.id === modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+            }
+        }
+
+        // Load & Save localStorage
+        function loadBooks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                books = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(books)) books = [];
+            } catch (e) {
+                console.error('Fehler beim Laden:', e);
+                books = [];
+            }
+        }
+
+        function saveBooksToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+            } catch (e) {
+                console.error('Fehler beim Speichern:', e);
+                showToast('Speichern fehlgeschlagen');
+            }
+        }
+
+        // Date Picker Controls in "Aktuell"
+        function updateDatePickerUI() {
+            const today = getTodayISO();
+            const isToday = selectedDate === today;
+
+            const input = document.getElementById('active-date-input');
+            input.value = selectedDate;
+            input.max = today;
+
+            document.getElementById('selected-date-label').textContent = getFriendlyDateLabel(selectedDate);
+            document.getElementById('selected-date-sublabel').textContent = isToday
+                ? formatDateDE(selectedDate)
+                : 'Datum tippen zum Ändern';
+
+            const nextBtn = document.getElementById('btn-next-day');
+            nextBtn.disabled = selectedDate >= today;
+
+            const card = document.getElementById('date-picker-card');
+            const banner = document.getElementById('past-date-banner');
+            const bannerText = document.getElementById('past-date-banner-text');
+
+            if (isToday) {
+                card.classList.remove('bg-amber-50/70', 'border-amber-200');
+                card.classList.add('bg-cream-50', 'border-cream-200');
+                banner.classList.add('hidden');
+            } else {
+                card.classList.remove('bg-cream-50', 'border-cream-200');
+                card.classList.add('bg-amber-50/70', 'border-amber-200');
+                bannerText.textContent = `Eintrag für: ${formatDateDE(selectedDate)}`;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function shiftSelectedDate(delta) {
+            const today = getTodayISO();
+            const next = shiftISO(selectedDate, delta);
+            if (next > today) return;
+            selectedDate = next;
+            updateDatePickerUI();
+            renderCurrentBooks();
+        }
+
+        function onDateInputChange(value) {
+            if (!value) return;
+            const today = getTodayISO();
+            selectedDate = value > today ? today : value;
+            updateDatePickerUI();
+            renderCurrentBooks();
+        }
+
+        function jumpToToday() {
+            selectedDate = getTodayISO();
+            updateDatePickerUI();
+            renderCurrentBooks();
+        }
+
+        // Tab Navigation
+        function switchTab(tab) {
+            activeTab = tab;
+            const views = ['aktuell', 'uebersicht', 'daten'];
+            const titles = {
+                'aktuell': 'Aktuell',
+                'uebersicht': 'Übersicht',
+                'daten': 'Daten'
+            };
+
+            document.getElementById('header-title').textContent = titles[tab];
+            document.getElementById('btn-add-book').style.display = tab === 'aktuell' ? 'flex' : 'none';
+
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (v === tab) {
+                    section.classList.remove('hidden');
+                    navBtn.classList.remove('text-forest-900/40');
+                    navBtn.classList.add('text-forest-700');
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.classList.remove('text-forest-700');
+                    navBtn.classList.add('text-forest-900/40');
+                }
+            });
+
+            if (tab === 'aktuell') {
+                updateDatePickerUI();
+                renderCurrentBooks();
+            }
+            if (tab === 'uebersicht') {
+                initOverviewFilters();
+                renderOverview();
+            }
+            if (tab === 'daten') {
+                document.getElementById('data-total-books').textContent = books.length;
+            }
+        }
+
+        // Render Current (Active) Books
+        function renderCurrentBooks() {
+            const container = document.getElementById('current-books-list');
+            const currentBooks = books.filter(b => b.status === 'reading');
+            const isToday = selectedDate === getTodayISO();
+
+            if (currentBooks.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-cream-50 rounded-2xl p-8 text-center shadow-sm border border-cream-200 mt-2">
+                        <div class="w-14 h-14 bg-forest-50 rounded-full flex items-center justify-center mx-auto mb-3 text-forest-700">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                        </div>
+                        <p class="text-base font-bold text-forest-900">Noch kein aktuelles Buch</p>
+                        <p class="text-sm text-forest-800/65 mt-1 mb-5">Tippe oben rechts auf „+ Buch“, um dein erstes Buch anzulegen.</p>
+                        <button type="button" onclick="openBookModal()" class="bg-forest-700 hover:bg-forest-800 text-cream-50 text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm active:scale-95 transition">
+                            Buch hinzufügen
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const buttonLabel = isToday ? 'Heute gelesen' : `Am ${formatDateDE(selectedDate)} gelesen`;
+
+            container.innerHTML = currentBooks.map(book => {
+                const readDates = Array.isArray(book.readDates) ? book.readDates : [];
+                const isReadOnSelected = readDates.includes(selectedDate);
+                const readDaysCount = readDates.length;
+                const formatBadgeColor = book.format === 'E-Book'
+                    ? 'bg-sky-50 text-sky-800 border-sky-200/80'
+                    : 'bg-amber-50 text-amber-900 border-amber-200/80';
+
+                return `
+                    <article class="bg-cream-50 rounded-2xl p-4 shadow-sm border border-cream-200 space-y-3.5">
+                        <!-- Top Row: Title, Author, Edit/Delete -->
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-bold text-forest-900 leading-snug break-words">${escapeHtml(book.title)}</h3>
+                                <p class="text-sm text-forest-800/70 mt-0.5">${escapeHtml(book.author)}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="editBook('${book.id}')" class="p-2 rounded-xl text-forest-800/45 hover:text-forest-800 hover:bg-cream-100 transition" title="Bearbeiten" aria-label="Bearbeiten">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
+                                </button>
+                                <button type="button" onclick="confirmDeleteBook('${book.id}')" class="p-2 rounded-xl text-forest-800/45 hover:text-red-600 hover:bg-red-50 transition" title="Löschen" aria-label="Löschen">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Badges & Stats -->
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg border font-medium ${formatBadgeColor}">${escapeHtml(book.format)}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-cream-100 border border-cream-200 text-forest-800 font-medium">${escapeHtml(book.language)}</span>
+                            <span class="text-forest-800/60 ml-auto">
+                                ${book.startDate ? `Start: ${formatDateDE(book.startDate)} · ` : ''}<strong class="text-forest-900 font-semibold">${readDaysCount} ${readDaysCount === 1 ? 'Tag' : 'Tage'}</strong>
+                            </span>
+                        </div>
+
+                        <!-- Big Read Toggle Button for Selected Date -->
+                        <button type="button" onclick="toggleReadForDate('${book.id}', '${selectedDate}')" class="w-full py-3.5 px-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition active:scale-[0.98] ${
+                            isReadOnSelected
+                                ? 'bg-forest-700 text-cream-50 shadow-sm'
+                                : 'bg-cream-100 text-forest-900 hover:bg-cream-200 border border-cream-300'
+                        }">
+                            ${isReadOnSelected
+                                ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span>${buttonLabel}</span>`
+                                : `<span class="w-5 h-5 rounded-full border-2 border-forest-700/40 inline-block"></span><span>${buttonLabel}</span>`
+                            }
+                        </button>
+
+                        <!-- Status Action -->
+                        <div class="pt-1 border-t border-cream-200 flex">
+                            <button type="button" onclick="setBookStatus('${book.id}', 'finished')" class="flex-1 py-2 text-xs font-semibold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-100 rounded-xl transition">
+                                Als „Fertig“ markieren
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Toggle Reading Date for a Book (supports retroactive dates)
+        function toggleReadForDate(bookId, dateISO) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            if (!Array.isArray(book.readDates)) book.readDates = [];
+
+            const idx = book.readDates.indexOf(dateISO);
+            const isToday = dateISO === getTodayISO();
+
+            if (idx > -1) {
+                book.readDates.splice(idx, 1);
+                showToast(isToday ? 'Haken für heute entfernt' : `Haken für ${formatDateDE(dateISO)} entfernt`);
+            } else {
+                book.readDates.push(dateISO);
+                book.readDates.sort();
+                syncStartDateWithReadDates(book);
+                showToast(isToday ? 'Super! Heute gelesen' : `Für ${formatDateDE(dateISO)} nachgetragen`);
+            }
+
+            saveBooksToStorage();
+            if (activeTab === 'aktuell') renderCurrentBooks();
+            if (activeTab === 'uebersicht') renderOverview();
+            if (dayModalDate === dateISO && !document.getElementById('day-modal').classList.contains('hidden')) {
+                renderDayModalBooks(dateISO);
+            }
+        }
+
+        // Mark Book as Finished or Reopen
+        function setBookStatus(bookId, newStatus) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            const today = getTodayISO();
+
+            book.status = newStatus;
+            if (newStatus === 'finished') {
+                book.endDate = today;
+                if (!book.startDate) {
+                    syncStartDateWithReadDates(book);
+                    if (!book.startDate) book.startDate = today;
+                }
+                showToast('Buch als fertig markiert!');
+            } else if (newStatus === 'reading') {
+                book.endDate = null;
+                showToast('Buch wieder geöffnet');
+            }
+
+            saveBooksToStorage();
+            if (activeTab === 'aktuell') renderCurrentBooks();
+            if (activeTab === 'uebersicht') renderOverview();
+        }
+
+        // Modal Logic: Add / Edit Book
+        function openBookModal(isEdit = false) {
+            const modal = document.getElementById('book-modal');
+            document.getElementById('modal-title').textContent = isEdit ? 'Buch bearbeiten' : 'Neues Buch hinzufügen';
+            if (!isEdit) {
+                document.getElementById('book-form').reset();
+                document.getElementById('book-id').value = '';
+                document.getElementById('other-language-container').classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeBookModal() {
+            document.getElementById('book-modal').classList.add('hidden');
+        }
+
+        function toggleOtherLanguage() {
+            const val = document.getElementById('book-language').value;
+            const container = document.getElementById('other-language-container');
+            container.classList.toggle('hidden', val !== 'Andere');
+        }
+
+        function editBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            document.getElementById('book-id').value = book.id;
+            document.getElementById('book-title').value = book.title;
+            document.getElementById('book-author').value = book.author;
+            document.getElementById('book-format').value = book.format;
+            document.getElementById('book-start-date').value = book.startDate || '';
+
+            const standardLangs = ['Deutsch', 'Englisch', 'Chinesisch'];
+            if (standardLangs.includes(book.language)) {
+                document.getElementById('book-language').value = book.language;
+                document.getElementById('other-language-container').classList.add('hidden');
+                document.getElementById('book-language-other').value = '';
+            } else {
+                document.getElementById('book-language').value = 'Andere';
+                document.getElementById('other-language-container').classList.remove('hidden');
+                document.getElementById('book-language-other').value = book.language;
+            }
+
+            openBookModal(true);
+        }
+
+        function saveBook(event) {
+            event.preventDefault();
+            const id = document.getElementById('book-id').value;
+            const title = document.getElementById('book-title').value.trim();
+            const author = document.getElementById('book-author').value.trim();
+            const format = document.getElementById('book-format').value;
+            const startDate = document.getElementById('book-start-date').value || null;
+
+            let language = document.getElementById('book-language').value;
+            if (language === 'Andere') {
+                const other = document.getElementById('book-language-other').value.trim();
+                language = other || 'Andere';
+            }
+
+            if (!title || !author) return;
+
+            if (id) {
+                const book = books.find(b => b.id === id);
+                if (book) {
+                    book.title = title;
+                    book.author = author;
+                    book.language = language;
+                    book.format = format;
+                    book.startDate = startDate;
+                }
+                showToast('Buch aktualisiert');
+            } else {
+                books.unshift({
+                    id: 'b_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                    title,
+                    author,
+                    language,
+                    format,
+                    startDate,
+                    endDate: null,
+                    status: 'reading',
+                    readDates: []
+                });
+                showToast('Buch hinzugefügt');
+            }
+
+            saveBooksToStorage();
+            closeBookModal();
+            if (activeTab === 'aktuell') renderCurrentBooks();
+            if (activeTab === 'uebersicht') renderOverview();
+        }
+
+        // Custom Confirm Modal (Delete Book / Reset All)
+        let pendingConfirmAction = null;
+        function confirmDeleteBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            pendingConfirmAction = () => {
+                books = books.filter(b => b.id !== bookId);
+                saveBooksToStorage();
+                showToast('Buch gelöscht');
+                if (activeTab === 'aktuell') renderCurrentBooks();
+                if (activeTab === 'uebersicht') renderOverview();
+                if (activeTab === 'daten') document.getElementById('data-total-books').textContent = books.length;
+            };
+            document.getElementById('confirm-title').textContent = 'Buch löschen?';
+            document.getElementById('confirm-message').textContent = `Möchtest du „${book.title}“ wirklich dauerhaft löschen?`;
+            document.getElementById('confirm-ok-btn').textContent = 'Löschen';
+            document.getElementById('confirm-ok-btn').onclick = executePendingConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function confirmResetAllData() {
+            pendingConfirmAction = () => {
+                books = [];
+                saveBooksToStorage();
+                document.getElementById('data-total-books').textContent = '0';
+                showToast('Alle Daten zurückgesetzt');
+            };
+            document.getElementById('confirm-title').textContent = 'Alle Daten löschen?';
+            document.getElementById('confirm-message').textContent = 'Diese Aktion entfernt alle gespeicherten Bücher und Lesetage unwiderruflich. Hast du vorher ein Backup exportiert?';
+            document.getElementById('confirm-ok-btn').textContent = 'Zurücksetzen';
+            document.getElementById('confirm-ok-btn').onclick = executePendingConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executePendingConfirm() {
+            const action = pendingConfirmAction;
+            closeConfirmModal();
+            if (typeof action === 'function') action();
+        }
+
+        // Overview Filters Initialization
+        function initOverviewFilters() {
+            const monthSelect = document.getElementById('filter-month');
+            const yearSelect = document.getElementById('filter-year');
+            const now = new Date();
+
+            if (monthSelect.options.length === 0) {
+                MONTHS_DE.forEach((m, i) => {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+                    opt.textContent = m;
+                    monthSelect.appendChild(opt);
+                });
+                monthSelect.value = now.getMonth();
+            }
+
+            const years = new Set([now.getFullYear()]);
+            books.forEach(b => {
+                if (b.startDate) years.add(parseInt(b.startDate.split('-')[0], 10));
+                if (b.endDate) years.add(parseInt(b.endDate.split('-')[0], 10));
+                (b.readDates || []).forEach(d => years.add(parseInt(d.split('-')[0], 10)));
+            });
+            const sortedYears = Array.from(years).filter(Boolean).sort((a, b) => b - a);
+            const currentSelectedYear = yearSelect.value ? parseInt(yearSelect.value, 10) : now.getFullYear();
+
+            yearSelect.innerHTML = '';
+            sortedYears.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            });
+            yearSelect.value = sortedYears.includes(currentSelectedYear) ? currentSelectedYear : now.getFullYear();
+        }
+
+        function changeMonth(delta) {
+            const monthSelect = document.getElementById('filter-month');
+            const yearSelect = document.getElementById('filter-year');
+            let m = parseInt(monthSelect.value, 10) + delta;
+            let y = parseInt(yearSelect.value, 10);
+
+            if (m < 0) {
+                m = 11;
+                y -= 1;
+            } else if (m > 11) {
+                m = 0;
+                y += 1;
+            }
+
+            const exists = Array.from(yearSelect.options).some(opt => parseInt(opt.value, 10) === y);
+            if (!exists) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            }
+
+            monthSelect.value = m;
+            yearSelect.value = y;
+            renderOverview();
+        }
+
+        // Render Overview (KPIs, Interactive Calendar, Finished & Active Lists)
+        function renderOverview() {
+            const month = parseInt(document.getElementById('filter-month').value, 10);
+            const year = parseInt(document.getElementById('filter-year').value, 10);
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+            const yearPrefix = `${year}-`;
+
+            const uniqueYearDays = new Set();
+            const uniqueMonthDays = new Set();
+            const booksByDate = {};
+
+            books.forEach(book => {
+                (book.readDates || []).forEach(dateStr => {
+                    if (dateStr.startsWith(yearPrefix)) uniqueYearDays.add(dateStr);
+                    if (dateStr.startsWith(monthPrefix)) uniqueMonthDays.add(dateStr);
+                    if (!booksByDate[dateStr]) booksByDate[dateStr] = [];
+                    booksByDate[dateStr].push(book);
+                });
+            });
+
+            const finishedInYear = books.filter(b =>
+                b.status === 'finished' && b.endDate && b.endDate.startsWith(yearPrefix)
+            ).length;
+
+            document.getElementById('kpi-month-days').textContent = uniqueMonthDays.size;
+            document.getElementById('kpi-year-days').textContent = uniqueYearDays.size;
+            document.getElementById('kpi-year-finished').textContent = finishedInYear;
+
+            // Calendar Grid (Monday = 0 ... Sunday = 6)
+            const calGrid = document.getElementById('calendar-grid');
+            calGrid.innerHTML = '';
+
+            const firstDayOfMonth = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let startWeekday = firstDayOfMonth.getDay() - 1;
+            if (startWeekday < 0) startWeekday = 6;
+
+            for (let i = 0; i < startWeekday; i++) {
+                calGrid.appendChild(document.createElement('div'));
+            }
+
+            const today = getTodayISO();
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasRead = !!booksByDate[iso];
+                const isToday = iso === today;
+                const isFuture = iso > today;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = day;
+                btn.disabled = isFuture;
+                btn.onclick = () => openDayModal(iso);
+
+                let classes = 'h-9 rounded-xl text-sm font-medium flex items-center justify-center transition active:scale-95 ';
+                if (isFuture) {
+                    classes += 'bg-transparent text-forest-900/20 cursor-not-allowed';
+                } else if (hasRead) {
+                    classes += 'bg-forest-700 text-cream-50 hover:bg-forest-800 font-semibold shadow-sm';
+                } else {
+                    classes += 'bg-cream-100 text-forest-900/75 hover:bg-cream-200 border border-cream-200/80';
+                }
+                if (isToday) {
+                    classes += ' ring-2 ring-amber-500/60 ring-offset-1 ring-offset-cream-50';
+                }
+
+                btn.className = classes;
+                calGrid.appendChild(btn);
+            }
+
+            // Finished Books List
+            const finishedBooks = books
+                .filter(b => b.status === 'finished')
+                .sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
+
+            document.getElementById('finished-count').textContent = finishedBooks.length;
+            const finishedContainer = document.getElementById('finished-list');
+
+            if (finishedBooks.length === 0) {
+                finishedContainer.innerHTML = `
+                    <div class="bg-cream-50 rounded-2xl p-5 text-center text-sm text-forest-800/50 border border-cream-200">
+                        Noch keine fertigen Bücher.
+                    </div>
+                `;
+            } else {
+                finishedContainer.innerHTML = finishedBooks.map(book => {
+                    const totalDuration = calcCalendarDays(book.startDate, book.endDate);
+                    const actualReadDays = Array.isArray(book.readDates) ? book.readDates.length : 0;
+
+                    return `
+                        <div class="bg-cream-50 rounded-2xl p-4 shadow-sm border border-cream-200 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-forest-50 text-forest-700 border border-forest-100 font-semibold text-[11px]">Fertig</span>
+                                        <span class="text-[11px] font-medium text-forest-800/60">${escapeHtml(book.format)} · ${escapeHtml(book.language)}</span>
+                                    </div>
+                                    <h3 class="text-base font-bold text-forest-900 leading-snug break-words">${escapeHtml(book.title)}</h3>
+                                    <p class="text-xs text-forest-800/70">${escapeHtml(book.author)}</p>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="setBookStatus('${book.id}', 'reading')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-forest-700 bg-forest-50 hover:bg-forest-100 transition" title="Wieder öffnen">
+                                        Öffnen
+                                    </button>
+                                    <button type="button" onclick="confirmDeleteBook('${book.id}')" class="p-1.5 rounded-lg text-forest-800/35 hover:text-red-600 hover:bg-red-50 transition" title="Löschen" aria-label="Löschen">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-cream-200 text-xs">
+                                <div>
+                                    <span class="text-forest-800/50 block">Zeitraum</span>
+                                    <span class="font-medium text-forest-900">${formatDateDE(book.startDate)} – ${formatDateDE(book.endDate)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-forest-800/50 block">Dauer / Lesetage</span>
+                                    <span class="font-medium text-forest-900">${totalDuration ? totalDuration + ' Tage' : '–'} · ${actualReadDays} gelesen</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Active Books Summary List
+            const activeBooks = books.filter(b => b.status === 'reading');
+            document.getElementById('active-overview-count').textContent = activeBooks.length;
+            const activeContainer = document.getElementById('active-overview-list');
+
+            if (activeBooks.length === 0) {
+                activeContainer.innerHTML = `
+                    <div class="bg-cream-50 rounded-2xl p-5 text-center text-sm text-forest-800/50 border border-cream-200">
+                        Aktuell keine Bücher in Bearbeitung.
+                    </div>
+                `;
+            } else {
+                activeContainer.innerHTML = activeBooks.map(book => {
+                    const actualReadDays = Array.isArray(book.readDates) ? book.readDates.length : 0;
+                    const durationSinceStart = book.startDate ? calcCalendarDays(book.startDate, today) : null;
+
+                    return `
+                        <div class="bg-cream-50 rounded-2xl p-4 shadow-sm border border-cream-200 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold text-[11px]">Aktiv</span>
+                                        <span class="text-[11px] font-medium text-forest-800/60">${escapeHtml(book.format)} · ${escapeHtml(book.language)}</span>
+                                    </div>
+                                    <h3 class="text-base font-bold text-forest-900 leading-snug break-words">${escapeHtml(book.title)}</h3>
+                                    <p class="text-xs text-forest-800/70">${escapeHtml(book.author)}</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-cream-200 text-xs">
+                                <div>
+                                    <span class="text-forest-800/50 block">Startdatum</span>
+                                    <span class="font-medium text-forest-900">${formatDateDE(book.startDate)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-forest-800/50 block">Bisher</span>
+                                    <span class="font-medium text-forest-900">${durationSinceStart ? durationSinceStart + ' Tage' : '–'} · ${actualReadDays} gelesen</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Calendar Day Drawer Modal
+        function openDayModal(iso) {
+            dayModalDate = iso;
+            document.getElementById('day-modal-title').textContent = `${getFriendlyDateLabel(iso)} (${formatDateDE(iso)})`;
+            renderDayModalBooks(iso);
+            document.getElementById('day-modal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            dayModalDate = null;
+            document.getElementById('day-modal').classList.add('hidden');
+        }
+
+        function openSelectedDayInAktuell() {
+            if (!dayModalDate) return;
+            selectedDate = dayModalDate;
+            closeDayModal();
+            switchTab('aktuell');
+        }
+
+        function renderDayModalBooks(iso) {
+            const container = document.getElementById('day-modal-books');
+            if (books.length === 0) {
+                container.innerHTML = `<p class="text-sm text-forest-800/60 text-center py-4">Noch keine Bücher vorhanden.</p>`;
+                return;
+            }
+
+            // Show active books first, then finished books
+            const ordered = [...books].sort((a, b) => {
+                if (a.status === b.status) return 0;
+                return a.status === 'reading' ? -1 : 1;
+            });
+
+            container.innerHTML = ordered.map(book => {
+                const readDates = Array.isArray(book.readDates) ? book.readDates : [];
+                const checked = readDates.includes(iso);
+                const statusTag = book.status === 'finished'
+                    ? '<span class="text-[10px] font-semibold text-forest-700 bg-forest-50 px-1.5 py-0.5 rounded">Fertig</span>'
+                    : '';
+
+                return `
+                    <button type="button" onclick="toggleReadForDate('${book.id}', '${iso}')" class="w-full text-left p-3.5 rounded-2xl border transition active:scale-[0.98] flex items-center justify-between gap-3 ${
+                        checked
+                            ? 'bg-forest-700 text-cream-50 border-forest-700 shadow-sm'
+                            : 'bg-white text-forest-900 border-cream-300 hover:bg-cream-100'
+                    }">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm truncate">${escapeHtml(book.title)}</span>
+                                ${!checked ? statusTag : ''}
+                            </div>
+                            <p class="text-xs mt-0.5 truncate ${checked ? 'text-cream-100/80' : 'text-forest-800/65'}">${escapeHtml(book.author)} · ${escapeHtml(book.language)}</p>
+                        </div>
+                        <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                            checked ? 'bg-cream-50 text-forest-700' : 'border-2 border-forest-700/30'
+                        }">
+                            ${checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Export Data (JSON)
+        function exportData() {
+            const dataStr = JSON.stringify(books, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lese-tracker-backup-${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup heruntergeladen');
+        }
+
+        // Import Data (JSON)
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed)) {
+                        showToast('Ungültiges Dateiformat');
+                        return;
+                    }
+                    books = parsed;
+                    saveBooksToStorage();
+                    document.getElementById('data-total-books').textContent = books.length;
+                    showToast(`${books.length} Bücher importiert`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Fehler beim Lesen der Datei');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // HTML Escape Helper
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Initialize App
+        window.onload = function() {
+            loadBooks();
+            selectedDate = getTodayISO();
+            switchTab('aktuell');
+        };
+    </script>
+</body>
+</html>
