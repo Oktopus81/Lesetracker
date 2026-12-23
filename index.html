@@ -298,7 +298,13 @@
                 <!-- Toggleable book list rendered via JS -->
             </div>
 
-            <div class="pt-2 flex gap-2.5">
+            <div class="flex items-center justify-between px-1">
+                <button type="button" id="day-modal-toggle-finished" onclick="toggleDayModalFinished()" class="text-xs font-semibold text-forest-700 hover:underline">
+                    Fertige Bücher einblenden
+                </button>
+            </div>
+
+            <div class="pt-1 flex gap-2.5">
                 <button type="button" onclick="openSelectedDayInAktuell()" class="flex-1 bg-cream-100 hover:bg-cream-200 text-forest-900 font-semibold py-3 rounded-xl text-sm border border-cream-300 transition">
                     In „Aktuell“ öffnen
                 </button>
@@ -407,6 +413,7 @@
         let activeTab = 'aktuell';
         let selectedDate = getTodayISO();
         let dayModalDate = null;
+        let showFinishedInDayModal = false;
 
         // Utility: Get today's date as YYYY-MM-DD in local timezone
         function getTodayISO() {
@@ -722,7 +729,6 @@
 
             book.status = newStatus;
             if (newStatus === 'finished') {
-                // Verwendet das aktuell gewählte Datum (z. B. 16.11.2026) statt immer "Heute"
                 const finishDate = selectedDate || today;
                 book.endDate = finishDate;
                 if (!book.startDate) {
@@ -1141,6 +1147,7 @@
         // Calendar Day Drawer Modal
         function openDayModal(iso) {
             dayModalDate = iso;
+            showFinishedInDayModal = false;
             document.getElementById('day-modal-title').textContent = `${getFriendlyDateLabel(iso)} (${formatDateDE(iso)})`;
             renderDayModalBooks(iso);
             document.getElementById('day-modal').classList.remove('hidden');
@@ -1148,7 +1155,14 @@
 
         function closeDayModal() {
             dayModalDate = null;
+            showFinishedInDayModal = false;
             document.getElementById('day-modal').classList.add('hidden');
+        }
+
+        function toggleDayModalFinished() {
+            if (!dayModalDate) return;
+            showFinishedInDayModal = !showFinishedInDayModal;
+            renderDayModalBooks(dayModalDate);
         }
 
         function openSelectedDayInAktuell() {
@@ -1160,13 +1174,34 @@
 
         function renderDayModalBooks(iso) {
             const container = document.getElementById('day-modal-books');
-            if (books.length === 0) {
-                container.innerHTML = `<p class="text-sm text-forest-800/60 text-center py-4">Noch keine Bücher vorhanden.</p>`;
+            const toggleBtn = document.getElementById('day-modal-toggle-finished');
+
+            const hasHiddenFinished = books.some(b => {
+                const readDates = Array.isArray(b.readDates) ? b.readDates : [];
+                return b.status === 'finished' && !readDates.includes(iso);
+            });
+
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('hidden', !hasHiddenFinished && !showFinishedInDayModal);
+                toggleBtn.textContent = showFinishedInDayModal
+                    ? 'Fertige Bücher ausblenden'
+                    : 'Fertige Bücher einblenden';
+            }
+
+            const filtered = books.filter(book => {
+                const readDates = Array.isArray(book.readDates) ? book.readDates : [];
+                const checked = readDates.includes(iso);
+                if (showFinishedInDayModal) return true;
+                return book.status === 'reading' || checked;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-sm text-forest-800/60 text-center py-4">Keine aktiven Bücher für diesen Tag.</p>`;
                 return;
             }
 
             // Show active books first, then finished books
-            const ordered = [...books].sort((a, b) => {
+            const ordered = [...filtered].sort((a, b) => {
                 if (a.status === b.status) return 0;
                 return a.status === 'reading' ? -1 : 1;
             });
